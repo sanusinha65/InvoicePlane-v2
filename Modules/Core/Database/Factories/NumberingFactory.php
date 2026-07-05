@@ -31,4 +31,23 @@ class NumberingFactory extends AbstractFactory
             'last_id'    => 0,
         ];
     }
+
+    public function ofType(NumberingType $type): static
+    {
+        return $this->state(fn () => [
+            'type'   => $type->value,
+            'name'   => $type->label(),
+            'prefix' => $type->prefix(),
+        ]);
+    }
+
+    public function invoice(): static
+    {
+        return $this->ofType(NumberingType::INVOICE);
+    }
+
+    public function quote(): static
+    {
+        return $this->ofType(NumberingType::QUOTE);
+    }
 }

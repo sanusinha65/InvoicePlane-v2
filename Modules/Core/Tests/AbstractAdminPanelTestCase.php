@@ -5,8 +5,12 @@ namespace Modules\Core\Tests;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Carbon;
+use Modules\Core\Database\Seeders\PermissionsSeeder;
+use Modules\Core\Database\Seeders\RolesSeeder;
+use Modules\Core\Enums\UserRole;
 use Modules\Core\Models\Company;
 use Modules\Core\Models\User;
+use Spatie\Permission\PermissionRegistrar;
 
 abstract class AbstractAdminPanelTestCase extends BaseTestCase
 {
@@ -31,6 +35,13 @@ abstract class AbstractAdminPanelTestCase extends BaseTestCase
         /** @var User $superAdmin */
         $superAdmin       = User::factory()->create();
         $this->superAdmin = $superAdmin;
+
+        // Admin resources gate access via canViewAny()/can(); grant the super admin
+        // full permissions so resource pages mount instead of aborting 404.
+        $this->seed(PermissionsSeeder::class);
+        $this->seed(RolesSeeder::class);
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $this->superAdmin->assignRole(UserRole::SUPER_ADMIN->value);
 
         session(['current_company_id' => $this->company->id]);
 

@@ -65,7 +65,7 @@ class QuotesTest extends AbstractCompanyPanelTestCase
     {
         /* Arrange */
         $prospect      = Relation::factory()->for($this->company)->prospect()->create();
-        $documentGroup = Numbering::factory()->for($this->company)->create();
+        $documentGroup = Numbering::factory()->for($this->company)->quote()->create();
 
         $taxRate         = TaxRate::factory()->for($this->company)->create();
         $productCategory = ProductCategory::factory()->for($this->company)->create();
@@ -139,7 +139,7 @@ class QuotesTest extends AbstractCompanyPanelTestCase
     public function it_fails_to_create_a_quote_through_a_modal_without_required_prospect(): void
     {
         /* Arrange */
-        $documentGroup = Numbering::factory()->for($this->company)->create();
+        $documentGroup = Numbering::factory()->for($this->company)->quote()->create();
 
         $taxRate         = TaxRate::factory()->for($this->company)->create();
         $productCategory = ProductCategory::factory()->for($this->company)->create();
@@ -295,7 +295,7 @@ class QuotesTest extends AbstractCompanyPanelTestCase
     {
         /* Arrange */
         $prospect      = Relation::factory()->for($this->company)->prospect()->create();
-        $documentGroup = Numbering::factory()->for($this->company)->create();
+        $documentGroup = Numbering::factory()->for($this->company)->quote()->create();
 
         $quote = Quote::factory()
             ->for($this->company)
@@ -348,7 +348,7 @@ class QuotesTest extends AbstractCompanyPanelTestCase
     {
         /* Arrange */
         $prospect      = Relation::factory()->for($this->company)->prospect()->create();
-        $documentGroup = Numbering::factory()->for($this->company)->create();
+        $documentGroup = Numbering::factory()->for($this->company)->quote()->create();
 
         $taxRate         = TaxRate::factory()->for($this->company)->create();
         $productCategory = ProductCategory::factory()->for($this->company)->create();

@@ -7,8 +7,12 @@ use Filament\Schemas\Components\Livewire;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Carbon;
+use Modules\Core\Database\Seeders\PermissionsSeeder;
+use Modules\Core\Database\Seeders\RolesSeeder;
+use Modules\Core\Enums\UserRole;
 use Modules\Core\Models\Company;
 use Modules\Core\Models\User;
+use Spatie\Permission\PermissionRegistrar;
 
 abstract class AbstractCompanyPanelTestCase extends BaseTestCase
 {
@@ -35,6 +39,17 @@ abstract class AbstractCompanyPanelTestCase extends BaseTestCase
         /** @var Company $company */
         $company       = Company::query()->where('search_code', 'IVPLV2')->firstOrFail();
         $this->company = $company;
+
+        // Filament resources gate access via canViewAny()/can(), so a user with no
+        // role/permissions is aborted 404 on every resource page. Seed roles and grant
+        // the company user the ADMIN role: it carries every resource permission (view,
+        // create, edit, delete) so resource pages mount and delete actions run, yet it
+        // is NOT super_admin, so canAccessTenant() still enforces tenant isolation
+        // (only super_admin bypasses that check).
+        $this->seed(PermissionsSeeder::class);
+        $this->seed(RolesSeeder::class);
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $this->user->assignRole(UserRole::ADMIN->value);
 
         /*
          * quietly set tenant so it won't wine about user not being set yet.
