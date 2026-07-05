@@ -54,7 +54,9 @@ class RecurringInvoice extends Model
     protected $casts = [
         'frequency'         => RecurringFrequency::class,
         'exchange_rate'     => 'float',
-        'next_recurring_at' => 'datetime',
+        'start_at'          => 'date',
+        'end_at'            => 'date',
+        'next_recurring_at' => 'date',
         'stop_recurring_at' => 'datetime',
         'subtotal'          => 'float',
         'discount'          => 'float',
@@ -115,6 +117,25 @@ class RecurringInvoice extends Model
     | Scopes
     |--------------------------------------------------------------------------
     */
+
+    /**
+     * Records that are due for generation: the next-due cursor has arrived
+     * (next_recurring_at <= asOf) and the schedule has not passed its end_at.
+     *
+     * Ports v1's Mdl_invoices_recurring::active().
+     */
+    public function scopeDue($query, ?Carbon $asOf = null)
+    {
+        $asOf = $asOf ?? now();
+
+        return $query
+            ->whereNotNull('next_recurring_at')
+            ->whereDate('next_recurring_at', '<=', $asOf)
+            ->where(function ($q) use ($asOf): void {
+                $q->whereNull('end_at')
+                    ->orWhereDate('end_at', '>=', $asOf);
+            });
+    }
 
     /*
     |--------------------------------------------------------------------------

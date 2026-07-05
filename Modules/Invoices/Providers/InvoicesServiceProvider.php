@@ -4,6 +4,7 @@ namespace Modules\Invoices\Providers;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Modules\Invoices\Console\Commands\GenerateRecurringInvoices;
 use Modules\Invoices\Models\Invoice;
 use Modules\Invoices\Models\InvoiceItem;
 use Modules\Invoices\Observers\InvoiceItemObserver;
@@ -67,7 +68,9 @@ class InvoicesServiceProvider extends ServiceProvider
 
     protected function registerCommands(): void
     {
-        // $this->commands([]);
+        $this->commands([
+            GenerateRecurringInvoices::class,
+        ]);
     }
 
     protected function registerCommandSchedules(): void
