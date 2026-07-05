@@ -2,6 +2,7 @@
 
 use Filament\Facades\Filament;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,6 +17,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {})
+    ->withSchedule(function (Schedule $schedule): void {
+        // Runs once per day; the command itself is idempotent via next_recurring_at
+        // advancement, so a doubled-up run is harmless.
+        $schedule->command('invoices:generate-recurring')
+            ->dailyAt('01:00')
+            ->withoutOverlapping()
+            ->onOneServer();
+    })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->renderable(function (ModelNotFoundException $e, $request) {
             Log::error('ModelNotFoundException caught: ' . $e->getMessage(), [
