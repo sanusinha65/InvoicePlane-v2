@@ -2,33 +2,28 @@
 
 namespace Modules\Invoices\Database\Factories;
 
-use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\Clients\Enums\RelationType;
-use Modules\Clients\Models\Relation;
-use Modules\Core\Models\Company;
-use Modules\Core\Models\DocumentGroup;
+use Modules\Core\Database\Factories\AbstractFactory;
+use Modules\Invoices\Enums\RecurringFrequency;
 use Modules\Invoices\Models\Invoice;
 use Modules\Invoices\Models\RecurringInvoice;
 
 /**
- * @extends Factory<RecurringInvoice>
+ * @extends AbstractFactory<RecurringInvoice>
  */
-class RecurringInvoiceFactory extends Factory
+class RecurringInvoiceFactory extends AbstractFactory
 {
     protected $model = RecurringInvoice::class;
 
     public function definition(): array
     {
-        $company = Company::query()->inRandomOrder()->first() ?? Company::factory()->create();
+        $startAt = $this->faker->dateTimeBetween('-1 month', '+1 month');
 
         return [
-            'company_id'        => $company->id,
-            'customer_id'       => Relation::query()->where('relation_type', RelationType::CUSTOMER->value)->inRandomOrder()->first()->id,
-            'invoice_id'        => Invoice::query()->inRandomOrder()->first()->id,
-            'document_group_id' => DocumentGroup::query()->inRandomOrder()->first()->id,
-            'frequency'         => fake()->word,
-            'start_at'          => fake()->date(),
-            'end_at'            => fake()->optional()->date(),
+            'invoice_id'        => Invoice::factory(),
+            'frequency'         => $this->faker->randomElement(RecurringFrequency::cases())->value,
+            'start_at'          => $startAt->format('Y-m-d'),
+            'next_recurring_at' => $startAt->format('Y-m-d'),
+            'end_at'            => $this->faker->optional(0.5)->dateTimeBetween('+2 months', '+1 year')?->format('Y-m-d'),
         ];
     }
 }

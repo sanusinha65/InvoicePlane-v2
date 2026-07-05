@@ -4,10 +4,14 @@ namespace Modules\Invoices\Providers;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Console\Scheduling\Schedule;
+use Modules\Invoices\Console\Commands\GenerateRecurringInvoicesCommand;
 use Modules\Invoices\Models\Invoice;
 use Modules\Invoices\Models\InvoiceItem;
+use Modules\Invoices\Models\RecurringInvoice;
 use Modules\Invoices\Observers\InvoiceItemObserver;
 use Modules\Invoices\Observers\InvoiceObserver;
+use Modules\Invoices\Observers\RecurringInvoiceObserver;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -30,6 +34,7 @@ class InvoicesServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(module_path($this->name, 'Database/Migrations'));
         Invoice::observe(InvoiceObserver::class);
         InvoiceItem::observe(InvoiceItemObserver::class);
+        RecurringInvoice::observe(RecurringInvoiceObserver::class);
     }
 
     public function register(): void {}
@@ -67,15 +72,17 @@ class InvoicesServiceProvider extends ServiceProvider
 
     protected function registerCommands(): void
     {
-        // $this->commands([]);
+        $this->commands([
+            GenerateRecurringInvoicesCommand::class,
+        ]);
     }
 
     protected function registerCommandSchedules(): void
     {
-        // $this->app->booted(function () {
-        //     $schedule = $this->app->make(Schedule::class);
-        //     $schedule->command('inspire')->hourly();
-        // });
+        $this->app->booted(function () {
+            $schedule = $this->app->make(Schedule::class);
+            $schedule->command('invoices:generate-recurring')->daily();
+        });
     }
 
     protected function registerConfig(): void

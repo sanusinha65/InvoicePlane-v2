@@ -2,6 +2,7 @@
 
 namespace Modules\Invoices\Enums;
 
+use Carbon\Carbon;
 use Modules\Core\Contracts\LabeledEnum;
 
 enum RecurringFrequency: string implements LabeledEnum
@@ -36,6 +37,17 @@ enum RecurringFrequency: string implements LabeledEnum
             self::MONTHLY   => 'success',
             self::YEARLY    => 'warning',
             self::QUARTERLY => 'yellow',
+        };
+    }
+
+    public function advanceDate(Carbon $date): Carbon
+    {
+        return match ($this) {
+            self::DAILY     => $date->copy()->addDay(),
+            self::WEEKLY    => $date->copy()->addWeek(),
+            self::MONTHLY   => $date->copy()->addMonth(),
+            self::QUARTERLY => $date->copy()->addMonths(3),
+            self::YEARLY    => $date->copy()->addYear(),
         };
     }
 }
